@@ -84,7 +84,7 @@ export default async function HomePage() {
           </a>
         </div>
         <div>
-          <a href="mailto:contact@garinasset.com">
+          <a href="mailto:contact@garinasset.com?subject=厘查">
             <span className="font-normal">联系我们 : </span><span className="font-bold">Email</span>
           </a>
         </div>
