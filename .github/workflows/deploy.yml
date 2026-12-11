@@ -1,9 +1,11 @@
 name: Deploy
 
+# 仅允许手动触发。
+# 原策略为 push 到 main 即自动部署到北京 / 山东两套生产集群,
+# 这会让任何未经确认的 main 变更(依赖升级、文档修订等)直接上线生产。
+# 部署方式: Actions -> Deploy -> Run workflow
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   deploy-beijing:
