@@ -1,27 +1,11 @@
 import "server-only";
 
 import { API_COUNT_URL, API_DIG_URL, FORWARD_CLIENT_IP } from "../config/server";
+import { buildForwardedIpHeaders } from "../network/request-ip";
 import { FIELDS, normalizeQuery } from "./shared";
 
 const PERSON_QUERY_TIMEOUT_MS = 8000;
 const PERSON_QUERY_TIMEOUT_ERROR = "PERSON_QUERY_TIMEOUT";
-
-function buildForwardedIpHeaders(realIP?: string): Record<string, string> {
-  if (!FORWARD_CLIENT_IP || !realIP) {
-    return {};
-  }
-
-  const ip = realIP.trim();
-  if (!ip || ip.includes(",")) {
-    return {};
-  }
-
-  return {
-    "X-Client-IP": ip,
-    "X-Real-IP": ip,
-    "X-Forwarded-For": ip,
-  };
-}
 
 async function parseErrorDetail(response: Response): Promise<string> {
   const statusSummary = `${response.status}${response.statusText ? ` ${response.statusText}` : ""}`;
@@ -46,7 +30,7 @@ function formatRecordCount(raw: string): string {
 }
 
 export async function getPersonRecordCount(realIP?: string): Promise<string | null> {
-  const forwardedIpHeaders = buildForwardedIpHeaders(realIP);
+  const forwardedIpHeaders = buildForwardedIpHeaders(realIP, FORWARD_CLIENT_IP);
 
   const response = await fetch(API_COUNT_URL, {
     method: "GET",
@@ -71,7 +55,7 @@ export async function getPersonData(
   q: string,
   realIP?: string
 ): Promise<Record<string, (string | number)[]>> {
-  const forwardedIpHeaders = buildForwardedIpHeaders(realIP);
+  const forwardedIpHeaders = buildForwardedIpHeaders(realIP, FORWARD_CLIENT_IP);
   const normalizedQuery = normalizeQuery(q);
   if (!normalizedQuery) return {};
 
