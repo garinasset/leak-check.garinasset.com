@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    '厘查 可以快速查询个人信息在信息安全事故中的泄漏状况, 支持通过身份证、手机号、电话、邮箱、QQ号 进行查询。',
+    '厘查 可以快速查询个人信息在信息安全事故中的泄漏状况。',
 
   keywords: [
     '厘查',

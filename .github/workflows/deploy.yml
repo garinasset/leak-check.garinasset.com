@@ -1,53 +1,119 @@
 name: Deploy
 
-# 仅允许手动触发。
-# 原策略为 push 到 main 即自动部署到北京 / 山东两套生产集群,
-# 这会让任何未经确认的 main 变更(依赖升级、文档修订等)直接上线生产。
-# 部署方式: Actions -> Deploy -> Run workflow
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+env:
+  APP_NAME: leak-check.garinasset.com
+
+concurrency:
+  group: ${{ github.repository }}-production
+  cancel-in-progress: true
 
 jobs:
-  deploy-beijing:
-    name: Deploy to BEIJING
+  # deploy-beijing:
+  #   name: Deploy to BEIJING
+  #   runs-on: self-hosted
+  #   environment:
+  #     name: 北京蓟门服务器集群
+
+  #   steps:
+  #     - name: Deploy to BEIJING servers
+  #       env:
+  #         COMMIT_SHA: ${{ github.sha }}
+  #         SERVER_USER: ${{ secrets.SERVER_USER }}
+  #         SERVER_HOST: ${{ secrets.SERVER_HOST_BEIJING }}
+  #       run: |
+  #         set -euo pipefail
+  #         [[ "$APP_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+  #         [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]
+  #         ssh -6 \
+  #           -o BatchMode=yes \
+  #           -o ConnectTimeout=15 \
+  #           -o StrictHostKeyChecking=no \
+  #           "$SERVER_USER@$SERVER_HOST" \
+  #           "
+  #           if [ ! -d /home/deploy/$APP_NAME/.git ]; then
+  #             git clone git@github.com:garinasset/${APP_NAME}.git /home/deploy/$APP_NAME || exit 1
+  #           fi &&
+  #           cd /home/deploy/$APP_NAME &&
+  #           git remote set-url origin git@github.com:garinasset/${APP_NAME}.git &&
+  #           git fetch origin &&
+  #           git reset --hard $COMMIT_SHA &&
+  #           chmod +x deploy.sh &&
+  #           APP_NAME=$APP_NAME ./deploy.sh
+  #           "
+
+  # deploy-shandong:
+  #   name: Deploy to SHANDONG
+  #   runs-on: self-hosted
+  #   environment:
+  #     name: 山东齐鲁服务器集群
+
+  #   steps:
+  #     - name: Deploy to SHANDONG servers
+  #       env:
+  #         COMMIT_SHA: ${{ github.sha }}
+  #         SERVER_USER: ${{ secrets.SERVER_USER }}
+  #         SERVER_HOST: ${{ secrets.SERVER_HOST_SHANDONG }}
+  #       run: |
+  #         set -euo pipefail
+  #         [[ "$APP_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+  #         [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]
+  #         ssh -6 \
+  #           -o BatchMode=yes \
+  #           -o ConnectTimeout=15 \
+  #           -o StrictHostKeyChecking=no \
+  #           "$SERVER_USER@$SERVER_HOST" \
+  #           "
+  #           if [ ! -d /home/deploy/$APP_NAME/.git ]; then
+  #             git clone git@github.com:garinasset/${APP_NAME}.git /home/deploy/$APP_NAME || exit 1
+  #           fi &&
+  #           cd /home/deploy/$APP_NAME &&
+  #           git remote set-url origin git@github.com:garinasset/${APP_NAME}.git &&
+  #           git fetch origin &&
+  #           git reset --hard $COMMIT_SHA &&
+  #           chmod +x deploy.sh &&
+  #           APP_NAME=$APP_NAME ./deploy.sh
+  #           "
+
+  deploy-dallas:
+    name: Deploy to DALLAS
     runs-on: self-hosted
     environment:
-      name: 北京蓟门服务器集群
+      name: 美国达拉斯服务器集群
 
     steps:
-      - name: Deploy to BEIJING servers
+      - name: Deploy to DALLAS servers
         env:
           COMMIT_SHA: ${{ github.sha }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST_DALLAS }}
         run: |
+          set -euo pipefail
+          [[ "$APP_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+          [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]
           ssh -6 \
+            -o BatchMode=yes \
+            -o ConnectTimeout=15 \
             -o StrictHostKeyChecking=no \
-            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST_BEIJING }} \
+            "$SERVER_USER@$SERVER_HOST" \
             "
-            cd /home/deploy/leak-check.garinasset.com &&
+            if [ ! -d /home/deploy/$APP_NAME/.git ]; then
+              git clone git@github.com:garinasset/${APP_NAME}.git /home/deploy/$APP_NAME || exit 1
+            fi &&
+            cd /home/deploy/$APP_NAME &&
+            git remote set-url origin git@github.com:garinasset/${APP_NAME}.git &&
             git fetch origin &&
-            git reset --hard ${COMMIT_SHA} &&
+            git reset --hard $COMMIT_SHA &&
             chmod +x deploy.sh &&
-            ./deploy.sh
-            "
-
-  deploy-shandong:
-    name: Deploy to SHANDONG
-    runs-on: self-hosted
-    environment:
-      name: 山东齐鲁服务器集群
-
-    steps:
-      - name: Deploy to SHANDONG servers
-        env:
-          COMMIT_SHA: ${{ github.sha }}
-        run: |
-          ssh -6 \
-            -o StrictHostKeyChecking=no \
-            ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST_SHANDONG }} \
-            "
-            cd /home/deploy/leak-check.garinasset.com &&
-            git fetch origin &&
-            git reset --hard ${COMMIT_SHA} &&
-            chmod +x deploy.sh &&
-            ./deploy.sh
+            APP_NAME=$APP_NAME ./deploy.sh
             "

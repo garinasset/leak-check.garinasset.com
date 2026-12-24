@@ -22,6 +22,10 @@
 
 采用 **GitHub Actions + SSH** 实现自动部署，服务器集群保持相同的应用环境，由 PM2 管理 Node.js 进程，Nginx 提供 Web 入口，Cloudflare Load Balancing 负责多节点流量调度。
 
+部署脚本使用 `.nvmrc` 指定的 Node.js 版本；服务器需预先安装 NVM 和该版本。当前工作流在推送 `main` 时仅部署至达拉斯，`APP_NAME`（`leak-check.garinasset.com`）用于仓库名、部署目录和 PM2 应用名，服务端口为 `8004`。TypeScript 和 ESLint 使用与 Next.js ESLint 配置兼容的最新稳定主版本。
+
+`GET /healthz` 返回 HTTP 200 和 `ok`，用于检查应用进程是否可响应。
+
 ## 🔗 应用
 
 [https://leak-check.garinasset.com](https://leak-check.garinasset.com)
