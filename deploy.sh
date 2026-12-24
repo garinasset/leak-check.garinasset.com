@@ -36,6 +36,17 @@ export GIT_HASH
 GIT_HASH="$(git rev-parse --verify HEAD)"
 echo "==> Git SHA: $GIT_HASH"
 
+if [ -f .env ] && ! grep -Eq '^NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=' .env; then
+  SERVER_ACTIONS_KEY="$(openssl rand -base64 32 | tr -d '\n')"
+  printf '\nNEXT_SERVER_ACTIONS_ENCRYPTION_KEY=%s\n' "$SERVER_ACTIONS_KEY" >> .env
+  echo "==> Generated and persisted NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"
+elif [ -f .env ]; then
+  echo "==> Using persisted NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"
+else
+  echo "Missing .env file: NEXT_SERVER_ACTIONS_ENCRYPTION_KEY must be configured" >&2
+  exit 1
+fi
+
 echo "==> Install dependencies"
 npm ci
 
